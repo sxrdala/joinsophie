@@ -242,14 +242,6 @@ const CONFIG = {
   .halo svg { position: absolute; z-index: 2; width: 17px; animation: twinkle 2.6s ease-in-out infinite; }
   .halo svg:nth-of-type(1) { left: -5px; top: 10px; } .halo svg:nth-of-type(2) { right: -4px; top: 30px; width: 13px; animation-delay: -.9s; } .halo svg:nth-of-type(3) { left: 14px; bottom: -5px; width: 14px; animation-delay: -1.7s; }
   .pet em { display: block; font: 600 13px/1.3 var(--title); color: #7d5cb0; } .pet strong { display: block; font: 400 22px/1.25 "Cherry Bomb One", var(--title); color: #5b4a78; } .pet span span { font-size: 12.5px; font-weight: 700; }
-  .exit { position: fixed; z-index: 50; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 14px; background: #6b4b4c66; }
-  .exit[hidden], .exit [hidden] { display: none; }
-  .sheet { width: 100%; max-width: 380px; padding: 18px 16px 10px; text-align: center; background: #fffafb; border: 2.5px solid var(--line); border-radius: 28px 25px 29px 26px; }
-  .sheet h2 { font: 600 20px/1.25 var(--title); color: #a83a50; }
-  .sheet p { margin: 5px 0 13px; font-size: 14px; line-height: 1.45; }
-  .sheet .btn { justify-content: center; min-height: 56px; margin: 0 0 12px; padding: 6px 12px; text-align: center; font: 600 17px/1.2 var(--title); }
-  .sheet > button { min-height: 52px; padding: 0 14px; font-weight: 800; background: none; border: 0; }
-
   footer { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; margin-top: 10px; font-size: 12.5px; }
   #calm { min-height: 52px; padding: 0 6px; border: 0; background: none; font-weight: 800; text-decoration: underline dotted; text-underline-offset: 4px; }
 
@@ -270,7 +262,7 @@ const CONFIG = {
     font: 600 15px/1.3 var(--title); background: var(--butter); border: 2.5px solid var(--line); border-radius: 24px 21px 25px 22px; box-shadow: 0 4px 0 var(--line);
     opacity: 0; transform: translate(-50%, 30px); transition: .3s cubic-bezier(.3, 1.5, .5, 1);
   }
-  .toast { z-index: 60; } .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
   .bit { position: fixed; z-index: 61; pointer-events: none; font-size: 18px; line-height: 1; }
 
   /* ───────── 10. movements (only transform + opacity) ───────── */
@@ -420,12 +412,12 @@ const CONFIG = {
     <div class="stage"></div>
 
     <!-- MAIN BUTTON -->
-    <a class="btn main" id="roblox" rel="noopener noreferrer">
+    <a class="btn main" id="roblox" target="_blank" rel="noopener noreferrer">
       <img class="ico" id="avatarIcon" alt=""><span class="txt"><span id="robloxTitle"></span><small id="robloxSubtitle"></small></span><svg class="arrow" aria-hidden="true"><use href="#s-go"/></svg>
     </a>
 
     <!-- PRIVATE SERVER -->
-    <a class="btn server" id="server" rel="noopener noreferrer">
+    <a class="btn server" id="server" target="_blank" rel="noopener noreferrer">
       <img class="ico" id="serverImg" alt=""><span class="txt"><span id="serverTitle"></span><small id="serverSubtitle"></small></span><svg class="arrow" aria-hidden="true"><use href="#s-go"/></svg>
     </a>
     <details class="note"><summary>server note</summary><p id="serverNote"></p></details>
@@ -462,15 +454,6 @@ const CONFIG = {
 </main>
 
 <div class="paper" aria-hidden="true"></div>
-<div class="exit" id="exit" hidden>
-  <div class="sheet" role="dialog" aria-labelledby="exitTitle">
-    <h2 id="exitTitle">One more tap ♡</h2>
-    <p>TikTok blocks Roblox in here. Pick one, or tap <b>•••</b> at the top and choose <b>Open in browser</b>.</p>
-    <a class="btn main" id="exitApp">Open Roblox app</a>
-    <a class="btn server" id="exitWeb">Open in my browser</a>
-    <button id="exitCopy">Copy link</button><button id="exitClose">Close</button>
-  </div>
-</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -496,33 +479,6 @@ if (!CONFIG.showStarpetsCard) document.querySelectorAll(".starpets-only").forEac
 $("dreamPetText").textContent = CONFIG.dreamPetText;
 
 /* ───────── links ───────── */
-/* TikTok refuses to show roblox.com inside its own browser. There, a tap asks the phone to open the
-   Roblox app; if nothing happens within a moment, a small pop-up offers other ways out. */
-const IN_TIKTOK = /tiktok|musical_ly|bytedance|bytelocale|trill/i.test(navigator.userAgent), ANDROID = /android/i.test(navigator.userAgent);
-function robloxApp(url) {
-  const u = new URL(url), user = u.pathname.match(/\/users\/(\d+)/), q = u.searchParams;
-  const path = user ? `navigation/profile?userId=${user[1]}`
-    : q.get("code") ? `navigation/share_links?code=${encodeURIComponent(q.get("code"))}&type=${encodeURIComponent(q.get("type") || "Server")}` : "";
-  if (!path) return "";
-  return ANDROID ? `intent://${path}#Intent;scheme=roblox;package=com.roblox.client;end` : `roblox://${path}`;
-}
-function tiktokExit(el, url) {
-  const app = robloxApp(url), web = url.replace(/^https?:\/\//, "");
-  const showExit = () => {
-    if (document.hidden) return; // the app did open
-    $("exitApp").hidden = !app; $("exitApp").href = app || "#";
-    $("exitWeb").href = ANDROID ? `intent://${web}#Intent;scheme=https;action=android.intent.action.VIEW;end` : `x-safari-https://${web}`;
-    $("exitCopy").onclick = () => copyText(url, "Copied! Paste it in Safari or Chrome ♡");
-    $("exit").hidden = false;
-  };
-  if (app) el.href = app;
-  el.addEventListener("click", e => {
-    if (!app) { e.preventDefault(); showExit(); } else setTimeout(showExit, 1500);
-  });
-}
-$("exitClose").onclick = () => { $("exit").hidden = true; };
-$("exit").onclick = e => { if (e.target === $("exit")) $("exit").hidden = true; };
-
 function setLink(el, url) {
   let host = "";
   try { host = new URL(url).hostname; } catch {}
@@ -534,7 +490,6 @@ function setLink(el, url) {
     e.preventDefault();
     toast(fake ? "This link is not the real roblox.com!" : "Link coming soon ♡");
   });
-  else if (IN_TIKTOK && host.includes("roblox")) tiktokExit(el, url);
 }
 setLink($("roblox"), CONFIG.robloxProfileUrl);
 setLink($("server"), CONFIG.privateServerUrl);
