@@ -2,6 +2,7 @@
 // Keep every quote and the comma at the end of each line.
 Object.assign(CONFIG, {
   robloxProfileUrl: "https://www.roblox.com/users/3592315669/profile",
+  robloxShareUrl:   "",      // optional: paste the Share link from the Roblox app here. Empty = the profile link above is used
   robloxUsername:   "SophieKawaiADM",
   privateServerUrl: "https://www.roblox.com/share?code=YOUR_CODE&type=Server",
   tiktokUrl:        "https://www.tiktok.com/@adm_sophie",
@@ -10,5 +11,6 @@ Object.assign(CONFIG, {
   showStarpetsCard: true,      // false = hide StarPets (no quotes here)
   starpetsUrl:      "https://starpets.gg/?ref=YOUR_REF",
   starpetsCode:     "SOPHIE",
+  debugForceTiktokBanner: false,   // true = always show the TikTok helper, to preview it
   status:           "Online • Join Me",
 });

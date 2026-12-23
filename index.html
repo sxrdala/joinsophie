@@ -15,6 +15,8 @@
 const CONFIG = {
   // ---- links: CHANGE THEM IN links.js, not here (a link that still says YOUR_... shows "coming soon") ----
   robloxProfileUrl: "https://www.roblox.com/users/YOUR_ID/profile",
+  robloxShareUrl:   "",                      // optional: the Share link from the Roblox app. When filled, the main button uses it
+  debugForceTiktokBanner: false,             // true = show the TikTok helper everywhere, to preview it
   privateServerUrl: "https://www.roblox.com/share?code=YOUR_CODE&type=Server",
   tiktokUrl:        "https://www.tiktok.com/@adm_sophie",
 
@@ -199,7 +201,7 @@ const CONFIG = {
   .main    { --edge: var(--berry); --deep: #c9566b; --fill: linear-gradient(#ffe6ed, #ffd0de); min-height: 74px; }
   .main .arrow { animation: nudge 1.3s ease-in-out infinite; }
   #avatarIcon { object-position: top; filter: brightness(1.32) saturate(1.1); }
-  .server  { margin-top: 18px; --edge: #7fb0d0; --deep: #4f88ad; --fill: linear-gradient(100deg, var(--blue), var(--butter)); }
+  .server  { margin-top: 12px; --edge: #7fb0d0; --deep: #4f88ad; --fill: linear-gradient(100deg, var(--blue), var(--butter)); }
   #serverImg { object-position: 100% 50%; }
   .social  { --edge: #b195db; --deep: #8763ba; --fill: linear-gradient(100deg, var(--lav), var(--blush)); margin-top: 18px; }
   .shop    { --edge: #dda04f; --deep: #b87527; --fill: linear-gradient(100deg, #fffafb, #ffe7b8); }
@@ -217,6 +219,18 @@ const CONFIG = {
   details summary::-webkit-details-marker { display: none; }
   details summary::after { content: "+"; font: 600 19px/1 var(--title); color: var(--berry); }
   details[open] summary::after { content: "–"; }
+  /* helper for TikTok's browser, tucked under the Roblox button */
+  .help { position: relative; z-index: 2; width: fit-content; max-width: calc(100% - 28px); margin: -6px auto 0; padding: 2px 14px 0; font-size: 13.5px; background: #fff3f6; border: 2px solid var(--berry); border-radius: 0 0 20px 18px; }
+  .help summary { justify-content: center; min-height: 52px; }
+  .help p { padding: 0 24px 9px 0; text-align: left; line-height: 1.4; }
+  .help .up { position: absolute; right: 9px; top: 50px; width: 25px; fill: none; stroke: #c9566b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: bob 1.8s ease-in-out infinite; }
+  .help:not([open]) .up { display: none; }
+  .pills { display: flex; gap: 8px; padding-bottom: 9px; }
+  .pills button { flex: 1; min-height: 52px; padding: 4px 8px; font: 800 13px/1.25 var(--text); background: var(--white); border: 2px solid var(--berry); border-radius: 18px 16px 19px 17px; touch-action: manipulation; }
+  .pills button:active { transform: translateY(2px); }
+  #openChrome { display: flex; align-items: center; justify-content: center; min-height: 52px; font-weight: 800; text-decoration: underline; }
+  #openChrome[hidden] { display: none; }
+
   .note { position: relative; z-index: 2; width: fit-content; max-width: calc(100% - 104px); margin: -6px 0 16px 18px; padding: 2px 14px 0; text-align: left; font-size: 13px; background: #eaf6ff; border: 2px solid #7fb0d0; border-radius: 0 0 18px 16px; }
   .note summary { min-height: 52px; }
   .note p { padding-bottom: 9px; }
@@ -412,12 +426,19 @@ const CONFIG = {
     <div class="stage"></div>
 
     <!-- MAIN BUTTON -->
-    <a class="btn main" id="roblox" target="_blank" rel="noopener noreferrer">
+    <a class="btn main" id="roblox" rel="noopener noreferrer">
       <img class="ico" id="avatarIcon" alt=""><span class="txt"><span id="robloxTitle"></span><small id="robloxSubtitle"></small></span><svg class="arrow" aria-hidden="true"><use href="#s-go"/></svg>
     </a>
+    <details class="help" id="help">
+      <summary>Trouble opening?</summary>
+      <svg class="up" viewBox="0 0 24 24" aria-hidden="true"><use href="#s-out"/></svg>
+      <p id="helpText">If Roblox doesn't open, tap <b>•••</b> at the top right → <b>Open in browser</b> ♡</p>
+      <div class="pills"><button id="copyLink">Copy Roblox Link</button><button id="copyName"></button></div>
+      <a id="openChrome" rel="noopener noreferrer" hidden>Open in Chrome (Android)</a>
+    </details>
 
     <!-- PRIVATE SERVER -->
-    <a class="btn server" id="server" target="_blank" rel="noopener noreferrer">
+    <a class="btn server" id="server" rel="noopener noreferrer">
       <img class="ico" id="serverImg" alt=""><span class="txt"><span id="serverTitle"></span><small id="serverSubtitle"></small></span><svg class="arrow" aria-hidden="true"><use href="#s-go"/></svg>
     </a>
     <details class="note"><summary>server note</summary><p id="serverNote"></p></details>
@@ -491,7 +512,22 @@ function setLink(el, url) {
     toast(fake ? "This link is not the real roblox.com!" : "Link coming soon ♡");
   });
 }
-setLink($("roblox"), CONFIG.robloxProfileUrl);
+const robloxUrl = CONFIG.robloxShareUrl || CONFIG.robloxProfileUrl;
+setLink($("roblox"), robloxUrl); // a plain link: nothing intercepts the tap
+/* TikTok's own browser refuses roblox.com for some visitors, and no website can switch that off.
+   There the helper starts open. Everywhere else it is a small "Trouble opening?" tab. */
+const IN_TIKTOK = /tiktok|musical_ly|bytedance|bytelocale|trill/i.test(navigator.userAgent) || CONFIG.debugForceTiktokBanner;
+$("copyName").textContent = `Copy Username: ${CONFIG.robloxUsername}`;
+$("copyLink").addEventListener("click", () => copyText(CONFIG.robloxProfileUrl, "Link copied! Paste it in Safari or Chrome ♡"));
+$("copyName").addEventListener("click", () => copyText(CONFIG.robloxUsername, "Username copied! Search it in Roblox ♡"));
+if (IN_TIKTOK) {
+  $("help").open = true;
+  $("helpText").prepend("Inside TikTok? ");
+  if (/android/i.test(navigator.userAgent) && $("roblox").href.startsWith("https://www.roblox.com/")) { // iPhones do not know intent links
+    $("openChrome").href = `intent://${robloxUrl.slice(8)}#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(robloxUrl)};end`;
+    $("openChrome").hidden = false;
+  }
+}
 setLink($("server"), CONFIG.privateServerUrl);
 setLink($("tiktok"), CONFIG.tiktokUrl);
 if (CONFIG.showStarpetsCard) setLink($("starpets"), CONFIG.starpetsUrl);
