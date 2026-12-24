@@ -501,7 +501,12 @@ $("dreamPetText").textContent = CONFIG.dreamPetText;
 
 /* ───────── links ───────── */
 
-function setLink($("roblox"), robloxUrl); // a plain link: nothing intercepts the tap
+function setLink(a, url) {
+  if (url && !url.includes("YOUR_")) a.href = url;
+  else a.addEventListener("click", () => toast("Coming soon ♡"));
+}
+const robloxUrl = CONFIG.robloxShareUrl || CONFIG.robloxProfileUrl;
+setLink($("roblox"), robloxUrl); // a plain link: nothing intercepts the tap
 /* TikTok's own browser refuses roblox.com for some visitors, and no website can switch that off.
    There the helper starts open. Everywhere else it is a small "Trouble opening?" tab. */
 const IN_TIKTOK = /tiktok|musical_ly|bytedance|bytelocale|trill/i.test(navigator.userAgent) || CONFIG.debugForceTiktokBanner;
