@@ -1,10 +1,10 @@
 // ♡ MY LINKS ♡  Change only the text between the "quotes", then press "Commit changes".
 // Keep every quote and the comma at the end of each line.
 Object.assign(CONFIG, {
-  robloxProfileUrl: "https://www.roblox.com.gt/users/403754789764/profile",
+  robloxProfileUrl: "https://www.roblox.com/users/3592315669/profile",
   robloxShareUrl:   "",      // optional: paste the Share link from the Roblox app here. Empty = the profile link above is used
   robloxUsername:   "SophieKawaiADM",
-  privateServerUrl: "https://roblox.com.sy/games/920587237/DAY-23-Adopt-Me?privateServerLinkCode=41394614593730882214956260891109",
+  privateServerUrl: "",
   tiktokUrl:        "https://www.tiktok.com/@adm_sophie",
   tiktokSubtitle:   "@adm_sophie",
 
