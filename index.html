@@ -500,20 +500,8 @@ if (!CONFIG.showStarpetsCard) document.querySelectorAll(".starpets-only").forEac
 $("dreamPetText").textContent = CONFIG.dreamPetText;
 
 /* ───────── links ───────── */
-function setLink(el, url) {
-  let host = "";
-  try { host = new URL(url).hostname; } catch {}
-  const placeholder = !host || url.includes("YOUR_");
-  // Safety: fake Roblox sites such as roblox.com.xx never open
-  const fake = host.includes("roblox") && !/(^|\.)roblox\.com$/.test(host);
-  el.href = placeholder || fake ? "#" : url;
-  if (placeholder || fake) el.addEventListener("click", e => {
-    e.preventDefault();
-    toast(fake ? "This link is not the real roblox.com!" : "Link coming soon ♡");
-  });
-}
-const robloxUrl = CONFIG.robloxShareUrl || CONFIG.robloxProfileUrl;
-setLink($("roblox"), robloxUrl); // a plain link: nothing intercepts the tap
+
+function setLink($("roblox"), robloxUrl); // a plain link: nothing intercepts the tap
 /* TikTok's own browser refuses roblox.com for some visitors, and no website can switch that off.
    There the helper starts open. Everywhere else it is a small "Trouble opening?" tab. */
 const IN_TIKTOK = /tiktok|musical_ly|bytedance|bytelocale|trill/i.test(navigator.userAgent) || CONFIG.debugForceTiktokBanner;
